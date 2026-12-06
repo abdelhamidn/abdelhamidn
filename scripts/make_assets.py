@@ -84,45 +84,14 @@ def heatmap_svg(cells, total):
     return svg_wrap(w, h, "".join(out))
 
 
-def wordmark_svg(word="ABDELHAMIDN"):
-    font = {
-        "A": [" ███ ", "█   █", "█   █", "█████", "█   █", "█   █"],
-        "B": ["████ ", "█   █", "████ ", "█   █", "█   █", "████ "],
-        "D": ["████ ", "█   █", "█   █", "█   █", "█   █", "████ "],
-        "E": ["█████", "█    ", "████ ", "█    ", "█    ", "█████"],
-        "L": ["█    ", "█    ", "█    ", "█    ", "█    ", "█████"],
-        "H": ["█   █", "█   █", "█████", "█   █", "█   █", "█   █"],
-        "M": ["█   █", "██ ██", "█ █ █", "█   █", "█   █", "█   █"],
-        "I": ["█████", "  █  ", "  █  ", "  █  ", "  █  ", "█████"],
-        "N": ["█   █", "██  █", "█ █ █", "█  ██", "█   █", "█   █"],
-    }
-    rows = [" ".join(font[ch][r] for ch in word) for r in range(6)]
-    w, h, fs, lh = 860, 140, 18, 19
-    cx, top = w // 2, 32
-
-    def layer(dx, dy, fill):
-        return "".join(
-            f'<text x="{cx + dx}" y="{top + dy + i * lh}" text-anchor="middle" font-size="{fs}" '
-            f'font-weight="700" xml:space="preserve" fill="{fill}">{row}</text>' for i, row in enumerate(rows))
-    defs = ('<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#39d353"/>'
-            '<stop offset="1" stop-color="#6cb6ff"/></linearGradient>')
-    mid = f"{cx} {h // 2}"
-    body = (f'<rect width="{w}" height="{h}" fill="{BG}"/>'
-            f'<g><animateTransform attributeName="transform" type="rotate" values="0 {mid};-1.2 {mid};1.2 {mid};0 {mid}" dur="4s" repeatCount="3"/>'
-            f'{layer(3, 3, "#0d4429")}{layer(0, 0, "url(#g)")}</g>')
-    return svg_wrap(w, h, body, defs)
-
-
 def main():
     cells, total = fetch_contributions()
     if not cells:
         sys.exit("no contribution data fetched")
     files = {
         "assets/contrib-heatmap.svg": heatmap_svg(cells, total),
-        "assets/wordmark-v2.svg": wordmark_svg(),
         "assets/prompt-contributions-v2.svg": prompt_svg("./contributions.sh"),
         "assets/prompt-links-v2.svg": prompt_svg("./links.sh"),
-        "assets/prompt-skills-v2.svg": prompt_svg("./skills.sh"),
     }
     for path, content in files.items():
         with open(path, "w", encoding="utf-8") as f:
